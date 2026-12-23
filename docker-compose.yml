@@ -1,0 +1,41 @@
+
+services:
+
+  store-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.store-api
+    environment:
+      SHOPHUB_APPROVAL_SECRET: ${SHOPHUB_APPROVAL_SECRET}
+    ports:
+      - "8001:8001"
+
+  orders-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.orders-agent
+    environment:
+      STORE_API_URL: http://store-api:8001
+      ORDERS_AGENT_PUBLIC_URL: http://orders-agent:8002
+      SHOPHUB_APPROVAL_SECRET: ${SHOPHUB_APPROVAL_SECRET}
+    ports:
+      - "8002:8002"
+    depends_on:
+      - store-api
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile.orchestrator
+    environment:
+      STORE_API_URL: http://store-api:8001
+      ORDERS_AGENT_URL: http://orders-agent:8002
+      CHECKPOINT_DB_PATH: /app/data/shophub_checkpoints.sqlite
+      SHOPHUB_APPROVAL_SECRET: ${SHOPHUB_APPROVAL_SECRET}
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8003:8003"
+    depends_on:
+      - store-api
+      - orders-agent

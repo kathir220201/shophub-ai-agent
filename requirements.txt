@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+langgraph
+langchain-core
+a2a-sdk
+httpx
+pydantic
+pytest
+pytest-asyncio
+sse-starlette
+langgraph-checkpoint-sqlite
